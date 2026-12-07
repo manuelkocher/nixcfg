@@ -52,6 +52,7 @@ in
     ../../modules/mixins/dropbox.nix
     ../../modules/mixins/vscode.nix
     ../../modules/mixins/code-jail.nix
+    ../../modules/mixins/opencode-jail.nix
   ];
 
   # Bootloader.
@@ -156,7 +157,7 @@ in
     checksec
     one_gadget
     slack
-    conda
+    (callPackage ../../modules/mixins/miniforge.nix { })
     ansible
     pdfarranger
     impression
@@ -193,5 +194,10 @@ in
       "workbench.startupEditor" = "none";                            # no Welcome tab on start
       "workbench.welcomePage.walkthroughs.openOnInstall" = false;    # no extension walkthroughs
     };
+  };
+
+  programs.flstudio = {
+    enable = true;
+    audio.enable = false;
   };
 }
