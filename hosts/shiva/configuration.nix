@@ -196,8 +196,8 @@ in
     };
   };
 
-  programs.flstudio = {
+
+  programs.opencode-jail = {
     enable = true;
-    audio.enable = false;
   };
 }

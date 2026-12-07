@@ -11,6 +11,7 @@ let
 
   # Get the opencode package
   opencode = if cfg.package != null then cfg.package else pkgs.opencode;
+  opencodeBin = lib.getExe opencode;
 
   q = lib.escapeShellArg;
 
@@ -41,8 +42,6 @@ let
     name = "opencode-jail";
     runtimeInputs = [ pkgs.bubblewrap pkgs.coreutils pkgs.kdePackages.kdialog ];
     text = ''
-      opencodeBin=${lib.getExe opencode}
-
       die() {
         if [ -t 2 ]; then echo "opencode-jail: $1" >&2; else kdialog --error "$1"; fi
         exit 1
@@ -143,7 +142,6 @@ let
 
       if [ -n "''${WAYLAND_DISPLAY:-}" ] && [ -S "$rt/$WAYLAND_DISPLAY" ]; then
         args+=(--ro-bind "$rt/$WAYLAND_DISPLAY" "$rt/$WAYLAND_DISPLAY")
-        flags+=(--ozone-platform=wayland)
       else
         ${if cfg.allowX11 then ''
           # X11 fallback: works, but X11 does not isolate windows from each other

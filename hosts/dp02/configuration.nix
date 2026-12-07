@@ -93,4 +93,8 @@
 
   # We have enough RAM
   zramSwap.enable = false;
+
+  programs.opencode-jail = {
+    enable = true;
+  };
 }
