@@ -29,8 +29,8 @@ in
 #    };
 {
   environment.systemPackages = with inputs.nix-jetbrains-plugins.lib; [
-    (buildIdeWithPlugins pkgs "phpstorm" ["nix-idea" "com.github.copilot"]) # add github copilot, see https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/applications/editors/jetbrains/plugins/plugins.json and https://github.com/NixOS/nixpkgs/tree/nixos-unstable/pkgs/applications/editors/jetbrains
-    (buildIdeWithPlugins pkgs "idea" ["nix-idea" "com.github.copilot"]) # add github copilot, see https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/applications/editors/jetbrains/plugins/plugins.json and https://github.com/NixOS/nixpkgs/tree/nixos-unstable/pkgs/applications/editors/jetbrains
+    (buildIdeWithPlugins pkgs pkgs.phpstorm ["nix-idea" "com.github.copilot"]) # add github copilot, see https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/applications/editors/jetbrains/plugins/plugins.json and https://github.com/NixOS/nixpkgs/tree/nixos-unstable/pkgs/applications/editors/jetbrains
+    (buildIdeWithPlugins pkgs pkgs.jetbrains.idea ["nix-idea" "com.github.copilot"]) # add github copilot, see https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/applications/editors/jetbrains/plugins/plugins.json and https://github.com/NixOS/nixpkgs/tree/nixos-unstable/pkgs/applications/editors/jetbrains
   ];
   home-manager.users.${userLogin} = {
     xdg.desktopEntries = {
@@ -38,7 +38,7 @@ in
         name = "PhpStorm with nix-shell";
         genericName = "Professional IDE for Web and PHP developers";
         comment = "PhpStorm provides an editor for PHP, HTML and JavaScript with on-the-fly code analysis, error prevention and automated refactorings for PHP and JavaScript code.";
-        icon = "${jetbrainsPackages.phpstorm}/share/pixmaps/phpstorm.svg";
+        icon = "${pkgs.phpstorm}/share/pixmaps/phpstorm.svg";
         exec = "nix-shell /home/${userLogin}/.shells/webdev.nix --run phpstorm";
         terminal = false;
         categories = [ "Development" ];
