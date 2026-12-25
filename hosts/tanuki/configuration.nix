@@ -26,6 +26,8 @@
     ../../modules/mixins/remote-store-cache.nix
     ../../modules/mixins/librewolf.nix
     ../../modules/mixins/dropbox.nix
+    ../../modules/mixins/code-jail.nix
+    ../../modules/mixins/vscode.nix
   ];
 
   # Bootloader.
@@ -78,6 +80,8 @@
     ]))
     conda
     godot
+    exiftool
+    radeontop
   ];
 
   programs.nix-ld = {
@@ -102,6 +106,38 @@
     enable32Bit = true;
   };
 
-  # We have enough RAM
-  zramSwap.enable = false;
+  # enable vscode with harmless extensions
+  # and a jailed vscode for AI extensions
+  programs.vscode-custom.enable = true;
+  programs.code-jail = {
+    enable = true;
+    sharedClaudeLogin = true;
+    settings = {
+      "workbench.colorTheme" = "Default High Contrast";
+      "workbench.startupEditor" = "none";                            # no Welcome tab on start
+      "workbench.welcomePage.walkthroughs.openOnInstall" = false;    # no extension walkthroughs
+    };
+  };
+
+  # disable NCQ
+  #boot.kernelParams = [ "libata.force=4:noncq" ];
+
+  # disable DIPM (Device-Initiated Power Management) because it interferes with NCQ
+  # and leads to lags
+  systemd.services."sata-ata4-maxperf" = {
+    description = "Disable SATA link power management on ata4 (WD Green NCQ/DIPM race)";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      atadir=$(dirname "$(dirname "$(readlink -f /sys/class/ata_port/ata4)")")
+      host=$(basename "$(echo "$atadir"/host[0-9]*)")
+      echo max_performance > "/sys/class/scsi_host/$host/link_power_management_policy"
+    '';
+  };
+
+  # enable swap to counter microstutter when steam does shader pre-caching
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;   # up to ~16G of compressed swap carved from RAM
+  };
 }
